@@ -95,6 +95,7 @@ jobs:
             --secret=db-connection-string \
             --project ${{ env.PROJECT_ID }})
           export ConnectionStrings__DefaultConnection="$CONN_STRING"
+          dotnet restore
           dotnet ef database update
 
       - id: deploy

@@ -100,6 +100,7 @@ docker compose up -d postgres sendgridmock smsmock
 
 cd api && dotnet tool restore
 cd AngularDotNetAuthTemplate.Api
+dotnet restore
 dotnet ef database update
 cd ../..
 

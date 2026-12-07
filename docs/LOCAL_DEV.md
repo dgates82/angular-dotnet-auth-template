@@ -55,6 +55,7 @@ below.)
 resolves the target project from the current directory):
 ```bash
 cd AngularDotNetAuthTemplate.Api
+dotnet restore
 dotnet ef database update
 ```
 
