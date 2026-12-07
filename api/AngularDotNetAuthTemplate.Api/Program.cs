@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using AngularDotNetAuthTemplate.Api.Data;
+using AngularDotNetAuthTemplate.Api.ExtensionMethods;
 using AngularDotNetAuthTemplate.Api.Models;
 using AngularDotNetAuthTemplate.Api.Models.DataTransferObjects.Account;
 using DGates.Identity.Jwt2Fa.Extensions;
@@ -40,9 +40,7 @@ namespace AngularDotNetAuthTemplate.Api
             });
 
             // Add services to the container.
-            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-            builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+            builder.Services.AddAppDatabase(builder.Configuration);
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
             builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));

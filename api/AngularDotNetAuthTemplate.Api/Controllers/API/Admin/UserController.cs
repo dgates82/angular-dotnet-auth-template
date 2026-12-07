@@ -70,7 +70,7 @@ namespace AngularDotNetAuthTemplate.Api.Controllers.API.Admin
                 user.ZipCode = request.ZipCode;
                 user.State = request.State;
                 user.UpdatedById = currentUser!.Id;
-                user.UpdatedAt = DateTime.Now;
+                user.UpdatedAt = DateTime.UtcNow;
 
                 var profileResult = await _userManager.UpdateAsync(user);
 

@@ -1,19 +1,19 @@
 services:
-  mysql:
-    image: mysql:8
-    container_name: auth-template-mysql
+  postgres:
+    image: postgres:18
+    container_name: auth-template-postgres
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: AuthTemplate
-      MYSQL_USER: webapp
-      MYSQL_PASSWORD: mypass
+      POSTGRES_DB: AuthTemplate
+      POSTGRES_USER: webapp
+      POSTGRES_PASSWORD: mypass
     ports:
-      - "3307:3306"
+      - "5433:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      # -h forces TCP, so the temporary init-time server doesn't count as healthy
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "webapp", "-d", "AuthTemplate"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -84,7 +84,7 @@ services:
     container_name: auth-template-api
     restart: unless-stopped
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
       sendgridmock:
         condition: service_healthy
@@ -93,7 +93,7 @@ services:
     environment:
       # This compose file is local-dev tooling only - don't carry Development into a real deployment config (#6).
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: "Server=mysql;Port=3306;Database=AuthTemplate;User=webapp;Password=mypass"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=AuthTemplate;Username=webapp;Password=mypass"
       SmtpEmailConfigs__Host: mailpit
       TwilioSmsConfigs__BaseUrlOverride: "http://smsmock:3030"
       SendGridEmailConfigs__BaseUrlOverride: "http://sendgridmock:3040"
@@ -104,4 +104,4 @@ services:
       - "8080:8080"
 
 volumes:
-  mysql_data:
+  postgres_data:

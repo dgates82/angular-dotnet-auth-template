@@ -32,9 +32,9 @@ namespace AngularDotNetAuthTemplate.Api.Models
         /// <summary>Which two-factor method the user has configured (e.g. Email, Sms, Authenticator).</summary>
         public string? TwoFactorMethod { get; set; }
         /// <summary>When the user account was created.</summary>
-        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         /// <summary>When the user account was last updated.</summary>
-        public DateTime UpdatedAt { get; set; } = DateTime.Now;
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
         // Nullable because the very first user in the system (e.g. the DbSeeder
         // admin) can't reference a creator that doesn't exist yet.
