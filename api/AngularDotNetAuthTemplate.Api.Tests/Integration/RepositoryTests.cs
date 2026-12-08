@@ -7,7 +7,7 @@ using Xunit;
 namespace AngularDotNetAuthTemplate.Api.Tests.Integration;
 
 // Repository<T> is a thin, generic EF Core wrapper - exercised here directly against the
-// same disposable "AuthTemplateTest" schema the controller integration tests use, rather
+// same disposable "AuthTemplateTest" database the controller integration tests use, rather
 // than mocked, since there's no mocking library in this project and a real DB round-trip
 // is just as easy to set up.
 [Collection(IntegrationTestCollection.Name)]

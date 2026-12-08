@@ -33,10 +33,10 @@ jobs:
           service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
 
       # TODO(template): Aiven-specific (pauses/resumes a free-tier instance that
-      # suspends when idle). Remove this step and "Wait for Aiven MySQL to be
+      # suspends when idle). Remove this step and "Wait for Aiven PostgreSQL to be
       # running" below if you're not using Aiven, and point db-connection-string
-      # at whatever MySQL-compatible host you're using instead.
-      - name: Power on Aiven MySQL
+      # at whatever PostgreSQL host you're using instead.
+      - name: Power on Aiven PostgreSQL
         env:
           AIVEN_API_TOKEN: ${{ secrets.AIVEN_API_TOKEN }}
         run: |
@@ -62,7 +62,7 @@ jobs:
           docker push "$IMAGE"
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
 
-      - name: Wait for Aiven MySQL to be running
+      - name: Wait for Aiven PostgreSQL to be running
         env:
           AIVEN_API_TOKEN: ${{ secrets.AIVEN_API_TOKEN }}
         run: |
@@ -73,13 +73,13 @@ jobs:
               --project ${{ vars.AIVEN_PROJECT }} \
               --json | jq -r '.state')
             if [ "$status" = "RUNNING" ]; then
-              echo "Aiven MySQL is running"
+              echo "Aiven PostgreSQL is running"
               exit 0
             fi
-            echo "Waiting for Aiven MySQL... ($i/30, status: $status)"
+            echo "Waiting for Aiven PostgreSQL... ($i/30, status: $status)"
             sleep 10
           done
-          echo "Aiven MySQL did not reach RUNNING in time"
+          echo "Aiven PostgreSQL did not reach RUNNING in time"
           exit 1
 
       - name: Setup .NET
@@ -95,6 +95,7 @@ jobs:
             --secret=db-connection-string \
             --project ${{ env.PROJECT_ID }})
           export ConnectionStrings__DefaultConnection="$CONN_STRING"
+          dotnet restore
           dotnet ef database update
 
       - id: deploy

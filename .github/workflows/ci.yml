@@ -115,22 +115,22 @@ jobs:
       # AngularDotNetAuthTemplate.Api.Tests' integration tests exercise the
       # real auth/2FA/JWT controller flows over HTTP against these
       # containers rather than mocks - same docker-compose.yml used locally.
-      - name: Start MySQL, SendGrid mock & SMS mock
-        run: docker compose up -d mysql sendgridmock smsmock
+      - name: Start PostgreSQL, SendGrid mock & SMS mock
+        run: docker compose up -d postgres sendgridmock smsmock
 
-      - name: Wait for MySQL to be healthy
+      - name: Wait for PostgreSQL to be healthy
         run: |
           for i in $(seq 1 40); do
-            status=$(docker inspect --format='{{.State.Health.Status}}' auth-template-mysql 2>/dev/null || echo "starting")
+            status=$(docker inspect --format='{{.State.Health.Status}}' auth-template-postgres 2>/dev/null || echo "starting")
             if [ "$status" = "healthy" ]; then
-              echo "MySQL is healthy"
+              echo "PostgreSQL is healthy"
               exit 0
             fi
-            echo "Waiting for MySQL... ($i/40)"
+            echo "Waiting for PostgreSQL... ($i/40)"
             sleep 3
           done
-          echo "MySQL did not become healthy in time"
-          docker logs auth-template-mysql
+          echo "PostgreSQL did not become healthy in time"
+          docker logs auth-template-postgres
           exit 1
 
       - name: Restore
@@ -230,31 +230,32 @@ jobs:
           cache: "npm"
           cache-dependency-path: e2e/package-lock.json
 
-      - name: Start MySQL, SendGrid mock & SMS mock
-        run: docker compose up -d mysql sendgridmock smsmock
+      - name: Start PostgreSQL, SendGrid mock & SMS mock
+        run: docker compose up -d postgres sendgridmock smsmock
 
-      - name: Wait for MySQL to be healthy
+      - name: Wait for PostgreSQL to be healthy
         run: |
           for i in $(seq 1 40); do
-            status=$(docker inspect --format='{{.State.Health.Status}}' auth-template-mysql 2>/dev/null || echo "starting")
+            status=$(docker inspect --format='{{.State.Health.Status}}' auth-template-postgres 2>/dev/null || echo "starting")
             if [ "$status" = "healthy" ]; then
-              echo "MySQL is healthy"
+              echo "PostgreSQL is healthy"
               exit 0
             fi
-            echo "Waiting for MySQL... ($i/40)"
+            echo "Waiting for PostgreSQL... ($i/40)"
             sleep 3
           done
-          echo "MySQL did not become healthy in time"
-          docker logs auth-template-mysql
+          echo "PostgreSQL did not become healthy in time"
+          docker logs auth-template-postgres
           exit 1
 
       # The api container doesn't run migrations itself (see README's Backend Setup) -
-      # a fresh MySQL instance here has no schema at all until this runs.
+      # a fresh PostgreSQL instance here has no schema at all until this runs.
       - name: Apply database migrations
         working-directory: api
         run: |
           dotnet tool restore
           cd AngularDotNetAuthTemplate.Api
+          dotnet restore
           dotnet ef database update
 
       # Builds and starts the full SPA + API in one container, the same way the app is

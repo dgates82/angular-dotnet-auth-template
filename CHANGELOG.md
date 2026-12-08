@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Breaking:** the database is now PostgreSQL instead of MySQL, with a new
+  `InitialCreate` migration and Npgsql connection strings. See
+  `docs/UPGRADING.md`.
+- EF Core upgraded from 9 to 10.
+- Database registration moved to `ExtensionMethods/DatabaseExtensions.cs`.
+- `CreatedAt` and `UpdatedAt` are stored and returned in UTC.
 - `deploy-cloudrun.yml` caps the Cloud Run deploy at `--max-instances=2`.
 - `docs/DEPLOYMENT.md` notes that the demo deployment requires a GCP billing
   account despite running inside the always-free tier.

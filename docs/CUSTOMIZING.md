@@ -20,6 +20,7 @@ What's currently marked:
 | `client/package.json`'s `"name"` | Still the Angular CLI default (`"angular"`) |
 | Angular feature flags | `client/src/environments/environment.ts` / `environment.prod.ts` — see [Angular Feature Flags](CONFIGURATION.md#angular-feature-flags) |
 | Business roles | `BusinessRoleNames` in `api/AngularDotNetAuthTemplate.Api/Data/DbSeeder.cs` |
+| Database provider | `UseAppDatabase` in `api/AngularDotNetAuthTemplate.Api/ExtensionMethods/DatabaseExtensions.cs` — see [Database Provider](CONFIGURATION.md#database-provider) |
 | Legal placeholders | `LICENSE` copyright holder, `CONTRIBUTING.md` |
 | Team-specific dev notes | `docs/LOCAL_DEV.md` — has real content already, plus a `TODO(template)` for anything specific to your own setup |
 | JWT config | See [JWT Configuration](CONFIGURATION.md#jwt-configuration) |
