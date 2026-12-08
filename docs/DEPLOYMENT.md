@@ -41,7 +41,7 @@ Cloud Run only bills for vCPU/memory while a request is actively being
 served, and scales to zero (no cost) when idle. Usage beyond the free tier
 bills per the [Cloud Run pricing page](https://cloud.google.com/run/pricing).
 
-The Aiven MySQL instance and any deployed notification mocks
+The Aiven PostgreSQL instance and any deployed notification mocks
 (`sendgrid-mock`, `twilio-mock`, etc.) are separate services with their own
 cost/free-tier terms — this section covers the Cloud Run compute for the
 `angular-dotnet-auth-template` service itself only.
@@ -111,8 +111,8 @@ run as the Cloud Run runtime identity).
 --role=roles/secretmanager.secretAccessor` — the **Cloud Run runtime service
 account**, not `github-deployer`, needs read access to each one, or the
 revision fails to start):
-- `db-connection-string` — a full ADO.NET connection string for a
-  MySQL-compatible database reachable from Cloud Run
+- `db-connection-string` — an Npgsql connection string for a PostgreSQL
+  database reachable from Cloud Run (see [Database](#database) below)
 - `jwt2fa-security-key` — the JWT signing key
 - `seed-admin-password` — only needed if you keep the `SeedAdmin__*` lines in
   the workflow (see below); drop them if you don't want a bootstrap admin
@@ -148,10 +148,39 @@ Actions — these are *not* copied when generating from a template):
   point `SendGridEmailConfigs`/`TwilioSmsConfigs` at a real provider via
   their own config keys instead
 - `AIVEN_PROJECT`, `AIVEN_SERVICE_NAME`, and secret `AIVEN_API_TOKEN` — only
-  if you're using Aiven for MySQL and want the pipeline's auto pause/resume
-  handling (the "Power on Aiven MySQL" / "Wait for Aiven MySQL" steps);
+  if you're using Aiven for PostgreSQL and want the pipeline's auto pause/resume
+  handling (the "Power on Aiven PostgreSQL" / "Wait for Aiven PostgreSQL" steps);
   otherwise delete those two steps and point `db-connection-string` at
-  whatever MySQL-compatible host you're using instead
+  whatever PostgreSQL host you're using instead
 - `DEMO_BANNER_ENABLED` — optional; set to `true` to show the "this is a
   demo" banner on your deployment (off by default; see
   [Demo banner](#demo-banner))
+
+### Database
+
+Create a database and a user that owns it, so the app doesn't run as the
+server's admin. The deploy applies migrations with the same connection string,
+so this user needs to own the database. Run each statement as the admin user:
+
+```sql
+CREATE ROLE webapp LOGIN PASSWORD '<password>';
+GRANT webapp TO CURRENT_USER;
+CREATE DATABASE "AuthTemplate" OWNER webapp;
+```
+
+The `db-connection-string` secret uses Npgsql's `key=value` form, not a
+`postgres://` URI:
+
+```
+Host=<host>;Port=<port>;Database=AuthTemplate;Username=webapp;Password=<password>;SSL Mode=Require;Maximum Pool Size=3
+```
+
+`SSL Mode=Require` encrypts the connection without verifying the server
+certificate.
+
+On a host with a low connection limit, size `Maximum Pool Size` against it. Each
+instance has its own pool, and old and new revisions can overlap during a
+deploy, so allow for `2 × max-instances × pool size`, plus one for migrations.
+Aiven's free tier allows 20 connections; with `--max-instances=2` and a pool of
+3, that is at most 13.
+

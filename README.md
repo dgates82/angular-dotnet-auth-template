@@ -37,8 +37,8 @@ The demo is this repository, deployed from its tagged releases by its own GitHub
 - Role-based authorization
 
 **Development experience**
-- Entity Framework Core with MySQL (see [Database Provider](docs/CONFIGURATION.md#database-provider) for other providers)
-- Full Docker Compose stack — MySQL, Mailpit (SMTP), and SendGrid/Twilio/Postmark mocks
+- Entity Framework Core with PostgreSQL (see [Using a different database](#using-a-different-database))
+- Full Docker Compose stack — PostgreSQL, Mailpit (SMTP), and SendGrid/Twilio/Postmark mocks
 - No external accounts needed for any provider
 
 **Quality**
@@ -96,10 +96,11 @@ More from dgates82: [DGates.AwsSecretsManager](https://github.com/dgates82/DGate
 Docker-first. From a fresh clone:
 
 ```bash
-docker compose up -d mysql sendgridmock smsmock
+docker compose up -d postgres sendgridmock smsmock
 
 cd api && dotnet tool restore
 cd AngularDotNetAuthTemplate.Api
+dotnet restore
 dotnet ef database update
 cd ../..
 
@@ -114,7 +115,7 @@ Want hot-reload instead, or to run the API and Angular client separately? See [P
 
 ## Deploy your own (Cloud Run)
 
-The template doesn't just have a demo — it ships the pipeline that deployed it. Every generated repo inherits `.github/workflows/deploy-cloudrun.yml`, the `Dockerfile`, and `docs/DEPLOYMENT.md`, and can run the same stack on Cloud Run: GitHub Actions → Cloud Run, Workload Identity Federation (no static credentials), app secrets in Secret Manager, Aiven free-tier MySQL with automated power-on handling, and the SendGrid/Twilio mocks deployed as their own scale-to-zero services so no paid email/SMS account is needed.
+The template doesn't just have a demo — it ships the pipeline that deployed it. Every generated repo inherits `.github/workflows/deploy-cloudrun.yml`, the `Dockerfile`, and `docs/DEPLOYMENT.md`, and can run the same stack on Cloud Run: GitHub Actions → Cloud Run, Workload Identity Federation (no static credentials), app secrets in Secret Manager, Aiven free-tier PostgreSQL with automated power-on handling, and the SendGrid/Twilio mocks deployed as their own scale-to-zero services so no paid email/SMS account is needed.
 
 > [!IMPORTANT]
 > It's inert until you configure it: a generated repo starts with none of the required Actions variables set, so the deploy job just skips on a tag push. Even if the variables were pointed at this project's values, GCP's own Workload Identity Federation trust — scoped to this exact repository — would reject the token.
@@ -124,7 +125,7 @@ Setup checklist (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for exact commands
 2. Create a Workload Identity pool/provider with the attribute condition scoped to *your* repository
 3. Create a deploy service account and grant it access
 4. Put the app secrets in Secret Manager
-5. Set up MySQL (Aiven free tier or your own) and add its credentials
+5. Set up PostgreSQL (Aiven free tier or your own) and add its credentials
 6. Set the Actions variables and secrets (see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#setup-steps) steps 4-5); the deploy job skips until `GCP_PROJECT_ID` is set, but a deploy needs the rest too
 7. Push a `vX.Y.Z` tag to trigger a deploy
 
@@ -146,9 +147,17 @@ See [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md) for the full list, and [docs/CONF
 > [!IMPORTANT]
 > **The one thing you must change before deploying:** `Jwt2FaConfig.SecurityKey` in `appsettings.json` ships with an obviously-fake default. See [JWT Configuration](docs/CONFIGURATION.md#jwt-configuration) in `docs/CONFIGURATION.md` for the full shape.
 
-### Database Provider
+### Using a different database
 
-MySQL is the only provider this template ships with and tests against. See [Database Provider](docs/CONFIGURATION.md#database-provider) in `docs/CONFIGURATION.md` for swapping providers.
+The template ships with PostgreSQL. To use another EF Core provider:
+
+1. Swap the provider package
+2. Change the call in `UseAppDatabase` (`ExtensionMethods/DatabaseExtensions.cs`)
+3. Update the connection string
+4. Delete `Migrations/` and generate a new initial migration
+5. Update the database service in `docker-compose.yml` and the CI workflow
+
+Details are in [Database Provider](docs/CONFIGURATION.md#database-provider).
 
 ## Testing, upgrading, troubleshooting
 

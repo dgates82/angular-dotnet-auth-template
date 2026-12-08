@@ -13,7 +13,7 @@ or troubleshooting notes specific to your own team's machine setup.
 - **Node.js** and **npm** for Angular
 - **.NET SDK 10** for the backend
 - **Docker** for database setup, and optionally for running the whole app
-- **MySQL Client** (optional, for direct database access)
+- **A PostgreSQL client** such as `psql` or DBeaver (optional, for direct database access)
 
 ## Project Structure
 
@@ -29,13 +29,13 @@ directly, so there's nothing to configure for cross-origin requests.
 For hot-reload development (not the containerized path — see the root
 README's [Quickstart](../README.md#quickstart) if you just want it running).
 
-**1. Start MySQL, the SendGrid mock, and the SMS mock** (from the repo root):
+**1. Start PostgreSQL, the SendGrid mock, and the SMS mock** (from the repo root):
 ```bash
-docker compose up -d mysql sendgridmock smsmock
+docker compose up -d postgres sendgridmock smsmock
 ```
 
 This provisions the database, user, and password to match `appsettings.json`'s
-`DefaultConnection` (mapped to `localhost:3307`), plus local catchers for
+`DefaultConnection` (mapped to `localhost:5433`), plus local catchers for
 email and SMS so a fresh clone works with no external accounts.
 
 `docker-compose.yml` also defines an `api` service — leave it out for now; it
@@ -55,7 +55,14 @@ below.)
 resolves the target project from the current directory):
 ```bash
 cd AngularDotNetAuthTemplate.Api
+dotnet restore
 dotnet ef database update
+```
+
+EF Core creates mixed-case table and column names, so raw SQL needs them
+quoted:
+```sql
+SELECT "Email" FROM "AspNetUsers";
 ```
 
 **4. (Optional) Bootstrap an admin account.** See
@@ -178,14 +185,14 @@ local-only fallback — CI always installs and runs Chromium only.
 
 To test the raw production image outside the `docker-compose.yml` network,
 run from the repo root (the build needs both `api/` and `client/`) and point
-the config at wherever your MySQL/SendGrid/SMS mock actually are — `localhost`
+the config at wherever your PostgreSQL/SendGrid/SMS mock actually are — `localhost`
 won't resolve to anything inside the container:
 
 ```bash
 docker build -f api/AngularDotNetAuthTemplate.Api/Dockerfile -t angular-dotnet-auth-template .
 docker run -p 8080:8080 \
   --add-host=host.docker.internal:host-gateway \
-  -e ConnectionStrings__DefaultConnection="Server=host.docker.internal;Port=3307;Database=AuthTemplate;User=webapp;Password=mypass" \
+  -e ConnectionStrings__DefaultConnection="Host=host.docker.internal;Port=5433;Database=AuthTemplate;Username=webapp;Password=mypass" \
   -e TwilioSmsConfigs__BaseUrlOverride="http://host.docker.internal:3030" \
   -e SendGridEmailConfigs__BaseUrlOverride="http://host.docker.internal:3040" \
   angular-dotnet-auth-template

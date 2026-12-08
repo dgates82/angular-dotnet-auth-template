@@ -1,5 +1,22 @@
 # Upgrading
 
+## Upgrading a repo generated before v2.0.0
+
+The database moved from MySQL to PostgreSQL:
+
+- `Pomelo.EntityFrameworkCore.MySql` is replaced by
+  `Npgsql.EntityFrameworkCore.PostgreSQL`, and EF Core moves from 9 to 10
+- The migrations were replaced by a new `InitialCreate`
+- Connection strings use Npgsql's format
+  (`Host=...;Port=...;Database=...;Username=...;Password=...`)
+- The `mysql` Compose service is now `postgres`, on host port 5433
+
+The new migration does not upgrade an existing MySQL database, and no data
+migration is provided. To stay on MySQL, keep your existing provider and
+migrations. Otherwise, remove the old container with
+`docker compose down --remove-orphans`, start `postgres`, and run
+`dotnet ef database update`.
+
 ## Upgrading a repo generated before v1.1.0
 
 The JWT config shape changed when auth/JWT/2FA logic moved into

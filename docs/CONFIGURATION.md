@@ -98,25 +98,27 @@ hit the real service.
 
 ## Database Provider
 
-**MySQL is the only provider this template ships with and tests against**
-(via `Pomelo.EntityFrameworkCore.MySql`), wired up in a single
-`options.UseMySql(...)` call in `Program.cs`.
+**PostgreSQL is the only provider this template ships with and tests against**
+(via `Npgsql.EntityFrameworkCore.PostgreSQL`). The provider is selected in
+`UseAppDatabase` in `ExtensionMethods/DatabaseExtensions.cs`, which both the
+app and the integration tests use.
 
-To swap providers (SQL Server, PostgreSQL, SQLite, etc.):
-1. Reference that provider's NuGet package instead of Pomelo's
-2. Change the `UseMySql` call to the provider's equivalent (`UseSqlServer`, `UseNpgsql`, etc.)
-3. Regenerate the EF Core migrations from scratch — the ones shipped here are
-   MySQL-specific and won't apply as-is
+To swap providers (SQL Server, MySQL, SQLite, etc.):
+1. Reference that provider's NuGet package instead of Npgsql's
+2. Change the `UseNpgsql` call to the provider's equivalent
+3. Update the connection string in `appsettings.json`, `docker-compose.yml` and
+   `CustomWebApplicationFactory`
+4. Delete `Migrations/` and run `dotnet ef migrations add InitialCreate`
+5. Replace the `postgres` service in `docker-compose.yml`, and the steps in
+   `.github/workflows/ci.yml` that start and wait for it
 
 <details>
 <summary><b>Why the migrations need regenerating</b></summary>
 
 <br>
 
-The app code itself is provider-agnostic — no raw SQL, no MySQL-specific
-query syntax anywhere. The migrations aren't: see the
-`MySqlModelBuilderExtensions` calls in `Migrations/`, which are emitted by
-the Pomelo provider and have no equivalent in other providers.
+Migrations record provider-specific column types and annotations, so the ones
+shipped here only apply to PostgreSQL.
 
 </details>
 
